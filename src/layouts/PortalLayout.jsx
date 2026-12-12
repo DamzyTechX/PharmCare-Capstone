@@ -1,0 +1,85 @@
+import { useState } from 'react'
+import { clearDemoSession, getDemoSession } from '../services/mockApi.js'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Activity, Bell, Boxes, Building2, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Pill, Search, Settings, Shield, Users, X } from 'lucide-react'
+
+const navigation = {
+  customer: [
+    { label: 'Overview', path: '/', icon: LayoutDashboard },
+    { label: 'Find medicine', path: '/medicines', icon: Search },
+    { label: 'Compare prices', path: '/price-comparison', icon: Activity },
+    { label: 'Nearby pharmacies', path: '/pharmacies', icon: MapPin },
+    { label: 'My profile', path: '/profile', icon: Settings },
+  ],
+  pharmacy: [
+    { label: 'Overview', path: '/pharmacy/dashboard', icon: LayoutDashboard },
+    { label: 'Inventory', path: '/pharmacy/inventory', icon: Boxes },
+    { label: 'Pharmacy profile', path: '/pharmacy/profile', icon: Building2 },
+    { label: 'Verification', path: '/pharmacy/verification', icon: FileCheck2 },
+  ],
+  admin: [
+    { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
+    { label: 'Registration requests', path: '/admin/requests', icon: ClipboardList, badge: '3' },
+    { label: 'Pharmacy listings', path: '/admin/pharmacies', icon: Building2 },
+    { label: 'User accounts', path: '/admin/users', icon: Users },
+    { label: 'Complaints & reports', path: '/admin/reports', icon: Flag },
+  ],
+}
+
+const roleTitles = { customer: 'Customer space', pharmacy: 'Pharmacy portal', admin: 'Admin console' }
+
+export default function PortalLayout() {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const role = pathname.startsWith('/admin') ? 'admin' : pathname.startsWith('/pharmacy') ? 'pharmacy' : 'customer'
+  const session = getDemoSession()
+  const displayName = session?.name || (role === 'admin' ? 'Sam Bennett' : role === 'pharmacy' ? 'Greenleaf Pharmacy' : 'Jamie Rivera')
+
+  function logout() {
+    clearDemoSession()
+    navigate(role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login', { replace: true })
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+        <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
+          <span className="brand-symbol"><Pill size={19} strokeWidth={2.2} /></span>
+          <span>pharm<span>care</span><small>CARE, CLOSER</small></span>
+        </Link>
+        <div className="workspace-switcher">
+          <span className={`workspace-icon ${role}`}><Shield size={17} /></span>
+          <span><small>WORKSPACE</small><strong>{roleTitles[role]}</strong></span>
+          <select aria-label="Switch workspace" value={role} onChange={(event) => navigate(event.target.value === 'customer' ? '/' : `/${event.target.value}/${event.target.value === 'pharmacy' ? 'dashboard' : 'dashboard'}`)}>
+            <option value="customer">Customer space</option>
+            <option value="pharmacy">Pharmacy portal</option>
+            <option value="admin">Admin console</option>
+          </select>
+        </div>
+        <div className="nav-caption">MENU</div>
+        <nav className="side-nav" aria-label={`${roleTitles[role]} navigation`}>
+          {navigation[role].map(({ label, path, icon: Icon, badge }) => (
+            <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <Icon size={17} strokeWidth={1.8} /><span>{label}</span>{badge && <small>{badge}</small>}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="support-note"><span className="support-orbit"><Activity size={17} /></span><strong>Here for your health</strong><p>Trusted local care, all in one place.</p><Link to="/pharmacies">Explore care <span>↗</span></Link></div>
+          <div className="sidebar-user"><span className="avatar">{role === 'pharmacy' ? 'G' : role === 'admin' ? 'S' : 'J'}</span><span><strong>{displayName}</strong><small>{role === 'admin' ? 'Administrator' : role === 'pharmacy' ? 'Verified partner' : 'Personal account'}</small></span><button aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}><Settings size={16} /></button><button aria-label="Log out" onClick={logout}><LogOut size={16} /></button></div>
+        </div>
+      </aside>
+      {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      <div className="main-column">
+        <header className="topbar">
+          <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
+          <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Brooklyn, NY <span className="chevron">⌄</span></span><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /><i /></button><span className="topbar-avatar">{role === 'admin' ? 'S' : role === 'pharmacy' ? 'G' : 'J'}</span></div>
+        </header>
+        <main className="page-content"><Outlet /></main>
+        <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>
+      </div>
+    </div>
+  )
+}
