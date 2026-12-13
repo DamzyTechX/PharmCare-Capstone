@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Boxes, CircleAlert, PackagePlus, Plus, Search, ShieldCheck, TrendingUp } from 'lucide-react'
 import { medicines } from '../../data/mockData.js'
-import { deleteBatches, deleteInventoryItem, getBatches, getInventory, getPharmacyProfile, saveBatches, saveInventory, savePharmacyProfile } from '../../services/mockApi.js'
+import { deleteInventoryItem, getBatches, getInventory, getPharmacyProfile, saveBatches, saveInventory, savePharmacyProfile } from '../../services/mockApi.js'
 import { EmptyState, MetricCard, PageHeading, SectionHeading, StatusPill } from '../../components/UI.jsx'
 
 const monthKey = (value) => {
