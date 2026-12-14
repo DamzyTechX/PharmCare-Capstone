@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import AuthPage from './pages/AuthPage.jsx'
 import CustomerPages from './pages/customer/CustomerPages.jsx'
 import AdminPages from './pages/admin/AdminPages.jsx'
@@ -27,25 +27,23 @@ function PortalRoute({ page, role }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<PortalLayout />}>
-          {portalRoutes.map(({ path, page, role }) => (
-            <Route key={path} path={path} element={<PortalRoute page={page} role={role} />} />
-          ))}
-        </Route>
-        <Route path="/splash" element={<AuthPage page="splash" />} />
-        <Route path="/welcome" element={<AuthPage page="welcome" />} />
-        <Route path="/signup" element={<AuthPage page="signup" />} />
-        <Route path="/login" element={<AuthPage page="login" />} />
-        <Route path="/forgot-password" element={<AuthPage page="forgot" />} />
-        <Route path="/verify-otp" element={<AuthPage page="otp" />} />
-        <Route path="/reset-password" element={<AuthPage page="reset" />} />
-        <Route path="/pharmacy/register" element={<AuthPage page="pharmacy-register" />} />
-        <Route path="/pharmacy/login" element={<AuthPage page="pharmacy-login" />} />
-        <Route path="/admin/login" element={<AuthPage page="admin-login" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route element={<PortalLayout />}>
+        {portalRoutes.map(({ path, page, role }) => (
+          <Route key={path} path={path} element={<PortalRoute page={page} role={role} />} />
+        ))}
+      </Route>
+      <Route path="/splash" element={<AuthPage page="splash" />} />
+      <Route path="/welcome" element={<AuthPage page="welcome" />} />
+      <Route path="/signup" element={<AuthPage page="signup" />} />
+      <Route path="/login" element={<AuthPage page="login" />} />
+      <Route path="/forgot-password" element={<AuthPage page="forgot" />} />
+      <Route path="/verify-otp" element={<AuthPage page="otp" />} />
+      <Route path="/reset-password" element={<AuthPage page="reset" />} />
+      <Route path="/pharmacy/register" element={<AuthPage page="pharmacy-register" />} />
+      <Route path="/pharmacy/login" element={<AuthPage page="pharmacy-login" />} />
+      <Route path="/admin/login" element={<AuthPage page="admin-login" />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
