@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, Check, HeartPulse, Pill, ShieldCheck } from 'lucide-react'
+import { authApi } from '../services/api.js'
+import { useAuth } from '../context/AuthContext.jsx'
+
+const copy = {
+  login: { title: 'Welcome back', text: 'Sign in to find trusted local care.', submit: 'Sign in' },
+  signup: { title: 'Care starts here', text: 'Create your free account to compare medicine prices across Nigeria.', submit: 'Create account' },
+  'pharmacy-login': { title: 'Your pharmacy, connected', text: 'Sign in to manage your listing and inventory.', submit: 'Sign in to portal' },
+  'pharmacy-register': { title: 'Join the care network', text: 'Create a pharmacy-partner account. You will submit your PCN details after verification.', submit: 'Create pharmacy account' },
+  'admin-login': { title: 'Admin sign in', text: 'Access the PharmCare operations console.', submit: 'Sign in securely' },
+  forgot: { title: 'Reset your password', text: 'Enter your account email and we will send a secure reset link.', submit: 'Send reset link' },
+  reset: { title: 'Choose a new password', text: 'Enter a new password for your PharmCare account.', submit: 'Save new password' },
+}
+
+const destinationFor = (role) => role === 'pharmacy'
+  ? '/pharmacy/dashboard'
+  : role === 'admin' ? '/admin/dashboard' : '/'
+
+export default function AuthPage({ page }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const { login, logout } = useAuth()
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [complete, setComplete] = useState(false)
+  const isSplash = page === 'splash'
+  const isWelcome = page === 'welcome'
+  const isRegister = page === 'signup' || page === 'pharmacy-register'
+  const isPharmacyAuth = page === 'pharmacy-login' || page === 'pharmacy-register'
+  const isVerification = page === 'verify-email'
+  const isReset = page === 'reset'
+  const auth = copy[page] ?? copy.login
+
+  useEffect(() => {
+    if (page === 'otp') navigate('/login', { replace: true })
+  }, [navigate, page])
+
+  useEffect(() => {
+    if (!isVerification) return
+    const token = searchParams.get('token')
+    if (!token) {
+      setError('This verification link is incomplete.')
+      return
+    }
+    setBusy(true)
+    authApi.verifyEmail(token)
+      .then(() => {
+        setComplete(true)
+        setNotice('Your email address has been verified. You can now sign in.')
+      })
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setBusy(false))
+  }, [isVerification, searchParams])
+
+  async function submit(event) {
+    event.preventDefault()
+    setError('')
+    setNotice('')
+    setBusy(true)
+    const form = new FormData(event.currentTarget)
+
+    try {
+      if (page === 'forgot') {
+        await authApi.forgotPassword(String(form.get('email') || ''))
+        setNotice('If the account is eligible, a password reset email has been sent.')
+        setComplete(true)
+        return
+      }
+
+      if (isReset) {
+        const password = String(form.get('password') || '')
+        if (password !== String(form.get('confirmation') || '')) {
+          setError('The passwords do not match.')
+          return
+        }
+        const token = searchParams.get('token')
+        if (!token) {
+          setError('This password reset link is incomplete.')
+          return
+        }
+        await authApi.resetPassword(token, password)
+        setNotice('Your password has been updated. You can now sign in.')
+        setComplete(true)
+        return
+      }
+
+      if (isRegister) {
+        const result = await authApi.register({
+          firstName: String(form.get('firstName') || ''),
+          lastName: String(form.get('lastName') || ''),
+          email: String(form.get('email') || ''),
+          phoneNumber: String(form.get('phoneNumber') || ''),
+          password: String(form.get('password') || ''),
+          accountType: page === 'pharmacy-register' ? 'pharmacy' : 'customer',
+        })
+        setNotice(result.emailSent === false
+          ? 'Your account was created, but the verification email could not be delivered. Use the resend option.'
+          : 'Account created. Check your inbox and verify your email before signing in.')
+        setComplete(true)
+        return
+      }
+
+      const result = await login({
+        email: String(form.get('email') || ''),
+        password: String(form.get('password') || ''),
+      })
+      const expectedRole = page === 'admin-login' ? 'admin' : page === 'pharmacy-login' ? 'pharmacy' : 'customer'
+      if (result.user.role !== expectedRole) {
+        logout()
+        setError(`This account belongs to the ${result.user.role} portal.`)
+        return
+      }
+      navigate(location.state?.from || destinationFor(result.user.role), { replace: true })
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (isSplash || isWelcome) {
+    return (
+      <main className="welcome-screen">
+        <div className="welcome-photo" />
+        <div className="welcome-brand"><span className="brand-symbol"><Pill size={19} /></span><strong>pharm<span>care</span></strong></div>
+        <div className="welcome-content">
+          <span className="welcome-kicker"><HeartPulse size={15} /> NIGERIAN CARE, MADE EASIER</span>
+          <h1>{isSplash ? <>Better access.<br /><em>Healthier days.</em></> : <>Your health journey,<br /><em>all in one place.</em></>}</h1>
+          <p>Find verified pharmacies, check medicine availability and compare prices across Nigeria.</p>
+          <div className="welcome-actions"><Link className="button primary large" to={isSplash ? '/welcome' : '/signup'}>{isSplash ? 'Explore PharmCare' : 'Get started'} <ArrowRight size={17} /></Link><Link className="text-link" to="/login">I already have an account <ArrowRight size={15} /></Link></div>
+          <div className="welcome-trust"><ShieldCheck size={16} /> Verified pharmacy information <span /> Private by design</div>
+        </div>
+        <div className="welcome-index">01 <span /> 03</div>
+      </main>
+    )
+  }
+
+  const successDestination = page === 'pharmacy-register' ? '/pharmacy/login' : '/login'
+
+  return (
+    <main className={isPharmacyAuth ? 'auth-screen pharmacy-auth-screen' : 'auth-screen'}>
+      <section className="auth-brand-panel">
+        <Link className="brand-lockup light" to="/"><span className="brand-symbol"><Pill size={19} /></span><span>pharm<span>care</span><small>CARE, CLOSER</small></span></Link>
+        <div className="auth-panel-copy"><span className="welcome-kicker"><ShieldCheck size={15} /> TRUSTED CARE, NEARBY</span><h2>Better access to care across Nigeria.</h2><p>Find medicine and verified pharmacy information in one place.</p></div>
+        <div className="auth-panel-caption">Closer to the care you need <span>PHARMCARE / 2026</span></div>
+      </section>
+      <section className="auth-form-panel">
+        <Link to="/" className="back-home"><ArrowLeft size={15} /> Back to PharmCare</Link>
+        <div className="auth-form-wrap">
+          <div className="auth-step">{isPharmacyAuth ? 'PHARMACY PARTNER PORTAL' : page === 'admin-login' ? 'ADMINISTRATION' : 'YOUR ACCOUNT'}</div>
+          <h1>{isVerification ? 'Verify your email' : auth.title}</h1>
+          <p className="auth-subtitle">{isVerification ? (busy ? 'Verifying your link...' : notice || error || 'Preparing verification...') : auth.text}</p>
+
+          {error && !isVerification && <p className="form-success" role="alert">{error}</p>}
+          {notice && !complete && <p className="form-success" role="status">{notice}</p>}
+
+          {(complete || (isVerification && !busy)) ? (
+            <div className="auth-success"><span><Check size={20} /></span><strong>{error || notice}</strong><Link to={successDestination} className="button primary">Go to sign in <ArrowRight size={16} /></Link></div>
+          ) : !isVerification && (
+            <form className="auth-form" onSubmit={submit}>
+              {isRegister && <div className="form-grid"><label>First name<input name="firstName" required autoComplete="given-name" /></label><label>Last name<input name="lastName" required autoComplete="family-name" /></label></div>}
+              {!isReset && <label>Email address<input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></label>}
+              {isRegister && <label>Phone number<input name="phoneNumber" required type="tel" autoComplete="tel" placeholder="+234 801 234 5678" /></label>}
+              {page !== 'forgot' && <label>{isReset ? 'New password' : 'Password'}<input name="password" required type="password" autoComplete={isRegister || isReset ? 'new-password' : 'current-password'} minLength="8" placeholder="At least 8 characters" /></label>}
+              {isReset && <label>Confirm new password<input name="confirmation" required type="password" autoComplete="new-password" minLength="8" placeholder="Enter the password again" /></label>}
+              {page === 'login' && <div className="form-aux"><span /><Link to="/forgot-password">Account help</Link></div>}
+              <button disabled={busy} type="submit" className="button primary auth-submit">{busy ? 'Please wait...' : auth.submit}<ArrowRight size={16} /></button>
+            </form>
+          )}
+
+          {isPharmacyAuth && <div className="auth-switch">{page === 'pharmacy-login' ? <>New pharmacy partner? <Link to="/pharmacy/register">Create an account</Link></> : <>Already registered? <Link to="/pharmacy/login">Sign in</Link></>}</div>}
+          {!isPharmacyAuth && page !== 'admin-login' && !isVerification && <div className="auth-switch">{page === 'login' ? <>New to PharmCare? <Link to="/signup">Create an account</Link></> : <>Already have an account? <Link to="/login">Sign in</Link></>}</div>}
+          {!isPharmacyAuth && !isVerification && <div className="auth-portals"><span>Looking for a different space?</span><Link to="/pharmacy/login">Pharmacy portal</Link><Link to="/admin/login">Admin sign in</Link></div>}
+        </div>
+        <footer className="auth-footer">© 2026 PharmCare <span>Privacy</span><span>Help centre</span></footer>
+      </section>
+    </main>
+  )
+}
