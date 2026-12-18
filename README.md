@@ -1,34 +1,33 @@
-# React + Vite
+# PharmCare frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Responsive React frontend for PharmCare customers, Nigerian pharmacy partners and administrators.
 
-Currently, two official plugins are available:
+## Configuration
 
+Copy `.env.example` to `.env.local` when a different API deployment is required:
 
-## React Compiler
+```env
+VITE_API_BASE_URL=https://pharmcare-backend.onrender.com
+```
 
-# PharmCare
-
-PharmCare is a responsive React frontend for customers, pharmacy partners, and administrators. It uses React Router and sample data; there is no backend integration.
+The application expects the backend response envelope `{ success, message, data }`.
 
 ## Run locally
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-`npm run build` creates the production bundle. `npm run lint` checks the source with ESLint.
+`npm run build` creates the production bundle and `npm run lint` checks the source.
 
-## Workspaces
+## Live workspaces
 
-- Customer: `/`, `/medicines`, `/price-comparison`, `/pharmacies`, `/profile`
-- Pharmacy: `/pharmacy/dashboard`, `/pharmacy/inventory`, `/pharmacy/profile`, `/pharmacy/verification`
-- Admin: `/admin/dashboard`, `/admin/requests`, `/admin/pharmacies`, `/admin/users`, `/admin/reports`
-- Onboarding and account forms: `/splash`, `/welcome`, `/signup`, `/login`, `/forgot-password`, `/verify-otp`
+- Public customer discovery: `/`, `/medicines`, `/price-comparison`, `/pharmacies`
+- Customer account: `/profile`
+- Pharmacy portal: `/pharmacy/dashboard`, `/pharmacy/inventory`, `/pharmacy/profile`
+- Administration: `/admin/dashboard`, `/admin/requests`, `/admin/pharmacies`, `/admin/users`
 
-## Mock data boundary
+Authentication, pharmacy verification, product discovery, inventory and administration use the configured API. Complaints/reports remain disabled until an audited backend workflow is available.
 
-Static demo medicines, pharmacies, offers, and accounts live in `src/data/mockData.js`. Browser-only mutations such as inventory changes, verification decisions, account status, and listing visibility are isolated in `src/services/mockApi.js` and stored in localStorage. They are not sent to a server and are not suitable for real pharmacy, health, or account operations.
-
-No payments, checkout, delivery tracking, or online consultations are implemented.
+There is no payment, checkout, delivery, diagnosis, prescription or online-consultation workflow.

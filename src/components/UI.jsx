@@ -1,4 +1,5 @@
 import { ArrowUpRight, Check, Clock3, ShieldCheck } from 'lucide-react'
+import { formatNaira } from '../utils/format.js'
 
 export function PageHeading({ eyebrow, title, description, action }) {
   return (
@@ -48,7 +49,7 @@ export function MedicineTile({ medicine, to, onClick }) {
         <div className="medicine-brand">{medicine.brand} · {medicine.strength}</div>
         <strong>{medicine.name}</strong>
         <span>{medicine.form} <b>·</b> {medicine.category}</span>
-        <div className="medicine-bottom"><b>${medicine.price.toFixed(2)}</b><span>View details <ArrowUpRight size={14} /></span></div>
+        <div className="medicine-bottom"><b>{formatNaira(medicine.price)}</b><span>View details <ArrowUpRight size={14} /></span></div>
       </div>
     </>
   )

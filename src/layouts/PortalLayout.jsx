@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { clearDemoSession, getDemoSession } from '../services/mockApi.js'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Activity, Bell, Boxes, Building2, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Pill, Search, Settings, Shield, Users, X } from 'lucide-react'
+import { useAuth } from '../context/AuthContext.jsx'
+import { initialsFor } from '../utils/format.js'
 
 const navigation = {
   customer: [
@@ -31,13 +32,14 @@ const roleTitles = { customer: 'Customer space', pharmacy: 'Pharmacy portal', ad
 export default function PortalLayout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const { user, logout: clearSession } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const role = pathname.startsWith('/admin') ? 'admin' : pathname.startsWith('/pharmacy') ? 'pharmacy' : 'customer'
-  const session = getDemoSession()
-  const displayName = session?.name || (role === 'admin' ? 'Sam Bennett' : role === 'pharmacy' ? 'Greenleaf Pharmacy' : 'Jamie Rivera')
+  const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest visitor'
+  const initials = initialsFor(displayName)
 
   function logout() {
-    clearDemoSession()
+    clearSession()
     navigate(role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login', { replace: true })
   }
 
@@ -51,11 +53,6 @@ export default function PortalLayout() {
         <div className="workspace-switcher">
           <span className={`workspace-icon ${role}`}><Shield size={17} /></span>
           <span><small>WORKSPACE</small><strong>{roleTitles[role]}</strong></span>
-          <select aria-label="Switch workspace" value={role} onChange={(event) => navigate(event.target.value === 'customer' ? '/' : `/${event.target.value}/${event.target.value === 'pharmacy' ? 'dashboard' : 'dashboard'}`)}>
-            <option value="customer">Customer space</option>
-            <option value="pharmacy">Pharmacy portal</option>
-            <option value="admin">Admin console</option>
-          </select>
         </div>
         <div className="nav-caption">MENU</div>
         <nav className="side-nav" aria-label={`${roleTitles[role]} navigation`}>
@@ -67,7 +64,7 @@ export default function PortalLayout() {
         </nav>
         <div className="sidebar-bottom">
           <div className="support-note"><span className="support-orbit"><Activity size={17} /></span><strong>Here for your health</strong><p>Trusted local care, all in one place.</p><Link to="/pharmacies">Explore care <span>↗</span></Link></div>
-          <div className="sidebar-user"><span className="avatar">{role === 'pharmacy' ? 'G' : role === 'admin' ? 'S' : 'J'}</span><span><strong>{displayName}</strong><small>{role === 'admin' ? 'Administrator' : role === 'pharmacy' ? 'Verified partner' : 'Personal account'}</small></span><button aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}><Settings size={16} /></button><button aria-label="Log out" onClick={logout}><LogOut size={16} /></button></div>
+          <div className="sidebar-user"><span className="avatar">{initials}</span><span><strong>{displayName}</strong><small>{user ? (role === 'admin' ? 'Administrator' : role === 'pharmacy' ? 'Pharmacy partner' : 'Personal account') : 'Browse without an account'}</small></span>{user ? <><button aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}><Settings size={16} /></button><button aria-label="Log out" onClick={logout}><LogOut size={16} /></button></> : <button aria-label="Sign in" onClick={() => navigate('/login')}><LogOut size={16} /></button>}</div>
         </div>
       </aside>
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
@@ -75,7 +72,7 @@ export default function PortalLayout() {
         <header className="topbar">
           <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
-          <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Brooklyn, NY <span className="chevron">⌄</span></span><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /><i /></button><span className="topbar-avatar">{role === 'admin' ? 'S' : role === 'pharmacy' ? 'G' : 'J'}</span></div>
+          <div className="topbar-tools"><span className="location-label"><MapPin size={14} /> Nigeria</span>{user && <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /></button>}<span className="topbar-avatar">{initials}</span></div>
         </header>
         <main className="page-content"><Outlet /></main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>

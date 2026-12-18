@@ -6,20 +6,22 @@ import PharmacyPages from './pages/pharmacy/PharmacyPages.jsx'
 import PortalLayout from './layouts/PortalLayout.jsx'
 import { portalRoutes } from './routes/portalRoutes.js'
 import './styles/app.css'
-import { getDemoSession } from './services/mockApi.js'
+import { useAuth } from './context/AuthContext.jsx'
 
 const pages = { customer: CustomerPages, pharmacy: PharmacyPages, admin: AdminPages }
 
 function PortalRoute({ page, role }) {
   const Page = pages[role]
   const location = useLocation()
-  const session = getDemoSession()
-  if (!session) {
+  const { user, loading } = useAuth()
+  const isPublicCustomerPage = role === 'customer' && page !== 'profile'
+  if (loading) return <div className="empty-state"><strong>Loading PharmCare...</strong></div>
+  if (!user && !isPublicCustomerPage) {
     const loginPath = role === 'pharmacy' ? '/pharmacy/login' : role === 'admin' ? '/admin/login' : '/login'
     return <Navigate to={loginPath} replace state={{ from: location.pathname }} />
   }
-  if (session.role !== role) {
-    const destination = session.role === 'pharmacy' ? '/pharmacy/dashboard' : session.role === 'admin' ? '/admin/dashboard' : '/'
+  if (user && !isPublicCustomerPage && user.role !== role) {
+    const destination = user.role === 'pharmacy' ? '/pharmacy/dashboard' : user.role === 'admin' ? '/admin/dashboard' : '/'
     return <Navigate to={destination} replace />
   }
   return <Page page={page} />
@@ -39,6 +41,7 @@ export default function App() {
       <Route path="/login" element={<AuthPage page="login" />} />
       <Route path="/forgot-password" element={<AuthPage page="forgot" />} />
       <Route path="/verify-otp" element={<AuthPage page="otp" />} />
+      <Route path="/verify-email" element={<AuthPage page="verify-email" />} />
       <Route path="/reset-password" element={<AuthPage page="reset" />} />
       <Route path="/pharmacy/register" element={<AuthPage page="pharmacy-register" />} />
       <Route path="/pharmacy/login" element={<AuthPage page="pharmacy-login" />} />
