@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getCart, getDemoLocation, saveDemoLocation } from '../services/mockApi.js'
+import { getCart, getDemoLocation, setPreviewCustomerSession } from '../services/mockApi.js'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Activity, Bell, Boxes, Building2, ClipboardList, FileCheck2, Flag, LayoutDashboard, LogOut, MapPin, Menu, Pill, Search, Settings, Shield, ShoppingCart, Users, X } from 'lucide-react'
 
@@ -8,6 +8,7 @@ const navigation = {
     { label: 'Overview', path: '/customer', icon: LayoutDashboard },
     { label: 'Find medicine', path: '/medicines', icon: Search },
     { label: 'Compare prices', path: '/price-comparison', icon: Activity },
+    { label: 'My orders', path: '/orders', icon: ClipboardList },
     { label: 'Nearby pharmacies', path: '/pharmacies', icon: MapPin },
     { label: 'My profile', path: '/profile', icon: Settings },
   ],
@@ -21,8 +22,11 @@ const navigation = {
     { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Registration requests', path: '/admin/requests', icon: ClipboardList, badge: '3' },
     { label: 'Pharmacy listings', path: '/admin/pharmacies', icon: Building2 },
+    { label: 'Medicine listings', path: '/admin/listings', icon: Boxes },
+    { label: 'Flagged listings', path: '/admin/flags', icon: Flag },
     { label: 'User accounts', path: '/admin/users', icon: Users },
     { label: 'Complaints & reports', path: '/admin/reports', icon: Flag },
+    { label: 'Settings', path: '/admin/settings', icon: Settings },
   ],
 }
 
@@ -38,21 +42,24 @@ export default function PortalLayout({ children }) {
 
   useEffect(() => {
     const updateCartCount = () => setCartCount(getCart().reduce((sum, item) => sum + item.quantity, 0))
+    const updateOnStorage = (event) => { if (event.key === 'pharmcare:cart') updateCartCount() }
+    const updateDeliveryLocation = (event) => setLocationName(event.detail?.location || '')
     window.addEventListener('pharmcare:cart-change', updateCartCount)
-    return () => window.removeEventListener('pharmcare:cart-change', updateCartCount)
+    window.addEventListener('storage', updateOnStorage)
+    window.addEventListener('pharmcare:delivery-location-change', updateDeliveryLocation)
+    return () => {
+      window.removeEventListener('pharmcare:cart-change', updateCartCount)
+      window.removeEventListener('storage', updateOnStorage)
+      window.removeEventListener('pharmcare:delivery-location-change', updateDeliveryLocation)
+    }
   }, [])
   const role = pathname.startsWith('/admin') ? 'admin' : pathname.startsWith('/pharmacy') ? 'pharmacy' : 'customer'
   const displayName = role === 'admin' ? 'Sam Bennett' : role === 'pharmacy' ? 'Greenleaf Pharmacy' : 'Jamie Rivera'
   const homePath = role === 'customer' ? '/customer' : `/${role}/dashboard`
 
   function logout() {
+    if (import.meta.env.DEV) setPreviewCustomerSession(false)
     navigate('/login', { replace: true })
-  }
-
-  function changeLocation(event) {
-    const nextLocation = event.target.value
-    setLocationName(nextLocation)
-    saveDemoLocation(nextLocation)
   }
 
   return (
@@ -91,7 +98,7 @@ export default function PortalLayout({ children }) {
         <header className="topbar">
           <button className="icon-button menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumb"><span>PharmCare</span><b>/</b><strong>{pathname === '/customer' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')}</strong></div>
-          <div className="topbar-tools"><label className="location-label"><MapPin size={14} /><span>{locationName}</span><span className="chevron">⌄</span><select aria-label="Choose demo location" value={locationName} onChange={changeLocation}><option>Brooklyn, NY</option><option>Manhattan, NY</option><option>Queens, NY</option></select></label>{role === 'customer' && <Link className="icon-button cart-button" to="/cart" aria-label={`Cart with ${cartCount} items`}><ShoppingCart size={18} /><span>{cartCount}</span></Link>}<button className="icon-button notification-button" aria-label={notificationsRead ? 'Notifications read' : 'Mark notifications as read'} aria-pressed={notificationsRead} title={notificationsRead ? 'Notifications are up to date' : 'Mark notifications as read'} onClick={() => setNotificationsRead(true)}><Bell size={18} />{!notificationsRead && <i />}</button><button type="button" className="topbar-avatar" aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}>{role === 'admin' ? 'S' : role === 'pharmacy' ? 'G' : 'J'}</button></div>
+          <div className="topbar-tools"><div className="location-label" aria-live="polite" title={locationName || 'Select delivery location'}><MapPin size={14} /><span>{locationName || 'Select delivery location'}</span></div>{role === 'customer' && <Link className="icon-button cart-button" to="/cart" aria-label={`Cart with ${cartCount} items`}><ShoppingCart size={18} /><span>{cartCount}</span></Link>}<button className="icon-button notification-button" aria-label={notificationsRead ? 'Notifications read' : 'Mark notifications as read'} aria-pressed={notificationsRead} title={notificationsRead ? 'Notifications are up to date' : 'Mark notifications as read'} onClick={() => setNotificationsRead(true)}><Bell size={18} />{!notificationsRead && <i />}</button><button type="button" className="topbar-avatar" aria-label="Open profile" onClick={() => navigate(role === 'admin' ? '/admin/users' : role === 'pharmacy' ? '/pharmacy/profile' : '/profile')}>{role === 'admin' ? 'S' : role === 'pharmacy' ? 'G' : 'J'}</button></div>
         </header>
         <main className="page-content">{children || <Outlet />}</main>
         <footer className="app-footer"><span>© 2026 PharmCare</span><span>Local care, made easier</span></footer>

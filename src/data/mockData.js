@@ -12,9 +12,9 @@ export const medicines = [
 ]
 
 export const pharmacies = [
-  { id: 'p1', name: 'Greenleaf Pharmacy', address: '24 Oak Street, Downtown', distance: '0.4 mi', rating: 4.9, reviews: 128, verified: true, hours: 'Open until 9:00 PM', initials: 'GL', color: 'mint', phone: '(555) 201-4870' },
-  { id: 'p2', name: 'Cedar Care Pharmacy', address: '81 Market Avenue, West End', distance: '1.2 mi', rating: 4.7, reviews: 86, verified: true, hours: 'Open until 8:00 PM', initials: 'CC', color: 'blue', phone: '(555) 201-5582' },
-  { id: 'p3', name: 'Harbor Health Pharmacy', address: '9 River Road, Riverside', distance: '2.1 mi', rating: 4.6, reviews: 53, verified: true, hours: 'Open until 7:00 PM', initials: 'HH', color: 'peach', phone: '(555) 201-6041' },
+  { id: 'p1', name: 'Greenleaf Pharmacy', address: 'Demo location — not verified for Nigeria', coordinates: null, source: 'demo', rating: null, reviews: null, verified: false, hours: null, initials: 'GL', color: 'mint', phone: null },
+  { id: 'p2', name: 'Cedar Care Pharmacy', address: 'Demo location — not verified for Nigeria', coordinates: null, source: 'demo', rating: null, reviews: null, verified: false, hours: null, initials: 'CC', color: 'blue', phone: null },
+  { id: 'p3', name: 'Harbor Health Pharmacy', address: 'Demo location — not verified for Nigeria', coordinates: null, source: 'demo', rating: null, reviews: null, verified: false, hours: null, initials: 'HH', color: 'peach', phone: null },
 ]
 
 export const priceOffers = [

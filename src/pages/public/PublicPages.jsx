@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  ArrowLeftRight,
   BadgeCheck,
-  CheckCircle2,
-  ChevronDown,
   Eye,
   EyeOff,
   HeartPulse,
@@ -18,13 +17,15 @@ import {
   X
 } from 'lucide-react';
 import {
-  getCountries,
   getCountryCallingCode,
   isValidPhoneNumber,
   parsePhoneNumberFromString
 } from 'libphonenumber-js';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { login, registerCustomer, requestPasswordReset } from '../../services/authApi.js';
+import { saveCustomerProfile, setPreviewCustomerSession } from '../../services/mockApi.js';
+import DeliveryLocationPicker from '../customer/DeliveryLocationPicker.jsx';
+import { isInNigeria, NIGERIAN_STATES } from '../../utils/geo.js';
 import './PublicPages.css';
 
 const navigation = [
@@ -36,15 +37,7 @@ const navigation = [
 ];
 
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
-const countries = getCountries()
-  .map((isoCode) => ({
-    isoCode,
-    name: countryNames.of(isoCode),
-    dialCode: getCountryCallingCode(isoCode)
-  }))
-  .filter((country) => country.name && country.name !== country.isoCode)
-  .sort((first, second) => first.name.localeCompare(second.name));
-const defaultCountry = countries.find((country) => country.isoCode === 'NG') ?? countries[0];
+const defaultCountry = { isoCode: 'NG', name: countryNames.of('NG'), dialCode: getCountryCallingCode('NG') };
 
 function Brand({ footer = false }) {
   return (
@@ -168,9 +161,10 @@ const services = [
 ];
 
 const journey = [
-  { number: '01', title: 'Search', description: 'Enter the name or brand of the medicine you need.' },
-  { number: '02', title: 'Compare', description: 'Review matching pharmacy offers, prices and stock details.' },
-  { number: '03', title: 'Choose', description: 'Pick an offer and follow the available pharmacy ordering options.' }
+  { number: '01', title: 'Search for Medicines', description: 'Find the medicine you need using the PharmCare marketplace.', icon: Search, to: '/medicines' },
+  { number: '02', title: 'Compare Pharmacy Prices', description: 'Explore available offers and compare prices from different pharmacies.', icon: ShieldCheck, to: '/compare-prices' },
+  { number: '03', title: 'Choose Your Pharmacy', description: 'Review pharmacy information and select a suitable offer.', icon: MapPin, to: '/pharmacies' },
+  { number: '04', title: 'Get Your Medicine', description: 'Follow the available pharmacy contact, ordering or collection process.', icon: Pill, to: '/pharmacies' }
 ];
 
 export function HomePage() {
@@ -180,30 +174,70 @@ export function HomePage() {
         <div className="public-hero-inner">
           <div className="public-hero-copy">
             <span className="public-eyebrow"><HeartPulse size={15} /> HEALTHCARE, MADE EASIER</span>
-            <h1>Find the medicine you need, with more confidence.</h1>
-            <p>PharmCare helps you search medicines, discover pharmacy offers and compare prices in one simple place.</p>
+            <h1>Find the Right Medicine at the Right Price.</h1>
+            <p>Discover trusted pharmacies, compare medicine prices and make informed healthcare choices with PharmCare.</p>
             <div className="public-hero-actions">
-              <Link className="public-button" to="/medicines">Explore medicines <ArrowRight size={17} /></Link>
-              <Link className="public-button public-button-light" to="/signup">Get started</Link>
+              <Link className="public-button public-hero-primary" to="/medicines">Explore Medicines <ArrowRight size={17} /></Link>
+              <Link className="public-button public-hero-secondary" to="/pharmacies">Find Pharmacies <MapPin size={17} /></Link>
             </div>
-            <div className="public-hero-note"><ShieldCheck size={16} /> Clear information to help you make informed choices.</div>
           </div>
-          <div className="public-hero-art" aria-label="Illustration of medicine and pharmacy offers" role="img">
-            <div className="public-art-halo" />
-            <div className="public-art-cross"><HeartPulse size={27} /></div>
-            <div className="public-art-pill"><Pill size={64} strokeWidth={1.4} /></div>
-            <div className="public-art-card public-art-card-top"><span><BadgeCheck size={15} /> Pharmacy offers</span><strong>Compare with clarity</strong></div>
-            <div className="public-art-card public-art-card-bottom"><span className="public-art-check"><CheckCircle2 size={15} /></span><span><strong>Find a match</strong><small>Search by name or brand</small></span></div>
-            <span className="public-art-dot public-art-dot-one" />
-            <span className="public-art-dot public-art-dot-two" />
+          <div className="public-hero-art">
+            <img className="home-hero-image" src="/product/doc%202.jpg" alt="Doctor in a white coat ready to help patients" />
+          </div>
+        </div>
+      </section>
+
+      <section className="public-about-home" aria-labelledby="public-about-home-title">
+        <div className="public-about-home-inner">
+          <div className="public-about-home-copy">
+            <span className="public-eyebrow">ABOUT PHARMCARE</span>
+            <h2 id="public-about-home-title">Making Healthcare Access Simpler and Smarter.</h2>
+            <p>PharmCare is a healthcare technology platform designed to help people discover medicines, compare prices across pharmacies, and access reliable pharmacy information conveniently.</p>
+          </div>
+          <div className="public-about-benefits">
+            <article className="public-about-benefit">
+              <span className="public-about-benefit-icon"><Search size={21} aria-hidden="true" /></span>
+              <h3>Easy Medicine Discovery</h3>
+              <p>Explore medicine information in one place.</p>
+            </article>
+            <article className="public-about-benefit">
+              <span className="public-about-benefit-icon"><ArrowRight size={21} aria-hidden="true" /></span>
+              <h3>Transparent Price Comparisons</h3>
+              <p>Review available prices side by side.</p>
+            </article>
+            <article className="public-about-benefit">
+              <span className="public-about-benefit-icon"><BadgeCheck size={21} aria-hidden="true" /></span>
+              <h3>Trusted Pharmacy Connections</h3>
+              <p>Find pharmacy information and available offers.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="public-journey-section" aria-labelledby="public-journey-title">
+        <div className="public-section public-journey-inner">
+          <div className="public-section-heading">
+            <span className="public-eyebrow">HOW IT WORKS</span>
+            <h2 id="public-journey-title">How PharmCare Works</h2>
+            <p>Getting the medicine you need has never been easier.</p>
+          </div>
+          <div className="public-journey-grid">
+            {journey.map(({ number, title, description, icon: Icon, to }) => (
+              <Link className="public-journey-card" key={number} to={to} aria-label={`${title}: ${description}`}>
+                <span className="public-journey-step-number">{number}</span>
+                <span className="public-journey-card-icon"><Icon size={21} aria-hidden="true" /></span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="public-trust-strip">
-        <div><Search size={19} /><span>Simple medicine search</span></div>
-        <div><MapPin size={19} /><span>Pharmacy discovery</span></div>
-        <div><BadgeCheck size={19} /><span>Clear offer comparisons</span></div>
+        <div><BadgeCheck size={19} /><span>Verified Pharmacy Listings</span></div>
+        <div><ShieldCheck size={19} /><span>Clear Price Comparisons</span></div>
+        <div><HeartPulse size={19} /><span>Convenient Healthcare Access</span></div>
       </section>
 
       <section className="public-section public-services-preview">
@@ -220,17 +254,35 @@ export function HomePage() {
         <div className="public-section-action"><Link className="public-text-link" to="/services">Explore all services <ArrowRight size={16} /></Link></div>
       </section>
 
-      <section className="public-journey-section">
-        <div className="public-section public-journey-inner">
-          <SectionHeading eyebrow="HOW IT WORKS" title="Three steps to get started" description="From your first search to choosing a pharmacy offer, keep the process simple." />
-          <div className="public-journey-grid">
-            {journey.map((step) => (
-              <article className="public-journey-card" key={step.number}>
-                <span>{step.number}</span><h3>{step.title}</h3><p>{step.description}</p>
-              </article>
-            ))}
+      <section className="public-why-section" aria-labelledby="public-why-title">
+        <div className="public-section">
+          <div className="public-section-heading public-section-heading-centered">
+            <span className="public-eyebrow">WHY PHARMCARE</span>
+            <h2 id="public-why-title">Why Choose PharmCare?</h2>
+            <p>A smarter and more convenient way to discover medicines and pharmacies.</p>
           </div>
-          <Link className="public-text-link" to="/how-it-works">See how PharmCare works <ArrowRight size={16} /></Link>
+          <div className="public-why-grid">
+            <article className="public-why-card">
+              <span className="public-why-icon"><ShieldCheck size={22} aria-hidden="true" /></span>
+              <h3>Verified Pharmacy Listings</h3>
+              <p>Discover pharmacy listings with verification information.</p>
+            </article>
+            <article className="public-why-card">
+              <span className="public-why-icon"><ArrowLeftRight size={22} aria-hidden="true" /></span>
+              <h3>Transparent Price Comparisons</h3>
+              <p>Compare available medicine prices across pharmacies.</p>
+            </article>
+            <article className="public-why-card">
+              <span className="public-why-icon"><Search size={22} aria-hidden="true" /></span>
+              <h3>Easy Medicine Discovery</h3>
+              <p>Find medicines and explore relevant product information.</p>
+            </article>
+            <article className="public-why-card">
+              <span className="public-why-icon"><MapPin size={22} aria-hidden="true" /></span>
+              <h3>Convenient Access</h3>
+              <p>Access pharmacy information and available contact or ordering options.</p>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -260,6 +312,9 @@ export function AboutPage() {
           <p>We envision a future where people can navigate medicine access with clear information and a stronger connection to pharmacies.</p>
         </article>
       </section>
+      <section className="public-story-card"><span className="public-eyebrow">OUR STORY</span><h2>Bringing medicine search and pharmacy offers into one place.</h2><p>PharmCare was created to make it easier to explore medicine information, compare available prices and discover pharmacies. We bring these steps together in a straightforward experience for customers and pharmacy partners.</p></section>
+      <SectionHeading eyebrow="OUR VALUES" title="Clear information. Trusted connections." description="We support informed choices through clarity, accessibility and responsible pharmacy partnerships." centered />
+      <section className="public-values-row"><article><h3>Clarity</h3><p>Present useful medicine and offer details in an understandable way.</p></article><article><h3>Trust</h3><p>Help customers connect with pharmacy listings and verify details directly.</p></article><article><h3>Access</h3><p>Make it easier to discover options across participating pharmacies.</p></article></section>
       <section className="public-inline-cta">
         <div><h2>Explore PharmCare</h2><p>See how search, pharmacy discovery and price comparison work together.</p></div>
         <Link className="public-button" to="/services">Explore services <ArrowRight size={16} /></Link>
@@ -280,6 +335,7 @@ export function ServicesPage() {
           </article>
         ))}
       </section>
+      <section className="public-partner-card"><span className="public-eyebrow">FOR PHARMACIES</span><h2>Build a stronger connection with customers.</h2><p>PharmCare supports pharmacy discovery and partnerships by bringing pharmacy listings and medicine offers together.</p><Link className="public-button" to="/contact-us">Ask about partnerships <ArrowRight size={16} /></Link></section>
       <p className="public-disclaimer">Offer information depends on the data supplied by participating pharmacies. Confirm current price, stock and medicine suitability with a licensed pharmacy or health professional.</p>
       <div className="public-centered-action"><Link className="public-button" to="/medicines">Search medicines <ArrowRight size={16} /></Link></div>
     </main>
@@ -357,6 +413,7 @@ export function ContactPage() {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -373,15 +430,23 @@ export function LoginPage() {
 
     if (import.meta.env.DEV) {
       setPassword('');
-      navigate('/customer');
+      setPreviewCustomerSession(true);
+      const returnTo = location.state?.from;
+      navigate(returnTo?.pathname ? `${returnTo.pathname}${returnTo.search || ''}${returnTo.hash || ''}` : '/customer', {
+        replace: true,
+        state: returnTo?.state,
+      });
       return;
     }
 
     setSubmitting(true);
     try {
       await login({ identifier: identifier.trim(), password, rememberMe });
-      setFeedback({ type: 'success', message: 'You are signed in.' });
-      setPassword('');
+      const returnTo = location.state?.from;
+      navigate(returnTo?.pathname ? `${returnTo.pathname}${returnTo.search || ''}${returnTo.hash || ''}` : '/customer', {
+        replace: true,
+        state: returnTo?.state,
+      });
     } catch (error) {
       setFeedback({
         type: 'error',
@@ -396,11 +461,10 @@ export function LoginPage() {
     <main className="public-auth-wrap public-login-wrap">
       <div className="public-login-layout">
         <aside className="public-login-visual">
-          <img className="public-doctor-image" src="/product/doc%202.jpg" alt="Doctor in a white coat with a stethoscope" />
-          <div className="public-doctor-caption">
-            <span className="public-doctor-caption-icon"><HeartPulse size={17} /></span>
-            <div><strong>Care that puts you first.</strong><span>Find support for your health journey.</span></div>
-          </div>
+          <div className="public-login-brand"><Link className="public-login-brand-lockup" to="/"><span className="public-login-brand-icon"><Pill size={19} /></span><span>pharm<span>care</span><small>CARE, CLOSER</small></span></Link></div>
+          <img className="public-doctor-image" src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=85" alt="Healthcare team supporting a patient" />
+          <div className="public-login-brand-copy"><span>TRUSTED CARE, NEARBY</span><h2>Better access to the care around you.</h2><p>Thoughtful tools for finding medicine and getting to know your local pharmacy.</p></div>
+          <div className="public-doctor-caption"><span className="public-doctor-caption-icon"><HeartPulse size={17} /></span><div><strong>Closer to the care you need</strong></div></div>
         </aside>
 
         <section className="public-auth-card public-login-card">
@@ -437,7 +501,7 @@ export function LoginPage() {
               {submitting ? 'Signing in…' : 'Log In'}
             </button>
           </form>
-          <p className="public-auth-switch">New to PharmCare? <Link to="/signup">Create an Account</Link></p>
+          <p className="public-auth-switch">New to PharmCare? <Link to="/signup" state={location.state}>Create an Account</Link></p>
           <Link className="public-auth-browse" to="/medicines">Continue browsing medicines <ArrowRight size={15} /></Link>
         </section>
       </div>
@@ -446,28 +510,24 @@ export function LoginPage() {
 }
 
 export function SignUpPage() {
+  const location = useLocation();
   const [values, setValues] = useState({
     fullName: '',
     email: '',
     phoneNumber: '',
-    residentialAddress: '',
-    countryCode: defaultCountry.isoCode,
+    streetAddress: '',
+    state: '',
+    city: '',
+    neighborhood: '',
+    deliveryInstructions: '',
     password: '',
     confirmPassword: ''
   });
-  const [countryQuery, setCountryQuery] = useState('');
-  const [countryOpen, setCountryOpen] = useState(false);
+  const [deliveryLocation, setDeliveryLocation] = useState(null);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const selectedCountry = countries.find((country) => country.isoCode === values.countryCode) ?? defaultCountry;
-  const searchTerm = countryQuery.trim().toLowerCase().replace(/^\+/, '');
-  const visibleCountries = countries.filter((country) => (
-    !searchTerm
-    || country.name.toLowerCase().includes(searchTerm)
-    || country.isoCode.toLowerCase().includes(searchTerm)
-    || country.dialCode.includes(searchTerm)
-  ));
 
   const updateField = (field, value) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -476,13 +536,10 @@ export function SignUpPage() {
       [field]: '',
       ...(field === 'password' ? { confirmPassword: '' } : {})
     }));
+    if (field === 'streetAddress' || field === 'state' || field === 'city' || field === 'neighborhood') {
+      setDeliveryLocation(null);
+    }
     setFeedback(null);
-  };
-
-  const selectCountry = (country) => {
-    updateField('countryCode', country.isoCode);
-    setCountryQuery('');
-    setCountryOpen(false);
   };
 
   const validate = () => {
@@ -491,9 +548,12 @@ export function SignUpPage() {
     if (!values.email.trim()) errors.email = 'Enter your email address.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address.';
     if (!values.phoneNumber.trim()) errors.phoneNumber = 'Enter your phone number.';
-    else if (!isValidPhoneNumber(values.phoneNumber.trim(), selectedCountry.isoCode)) errors.phoneNumber = 'Enter a valid phone number for the selected country.';
-    if (!values.residentialAddress.trim()) errors.residentialAddress = 'Enter your residential address.';
-    if (!values.countryCode) errors.countryCode = 'Choose your country.';
+    else if (!isValidPhoneNumber(values.phoneNumber.trim(), 'NG')) errors.phoneNumber = 'Enter a valid Nigerian phone number.';
+    if (!values.streetAddress.trim()) errors.streetAddress = 'Enter your street address in Nigeria.';
+    if (!NIGERIAN_STATES.includes(values.state)) errors.state = 'Select a Nigerian state.';
+    if (!values.city.trim()) errors.city = 'Enter your city or town.';
+    if (!values.neighborhood.trim()) errors.neighborhood = 'Enter your area or Local Government Area.';
+    if (deliveryLocation && !isInNigeria(deliveryLocation)) errors.deliveryLocation = 'Choose a verified map point inside Nigeria.';
     if (!values.password) errors.password = 'Create a password.';
     else if (values.password.length < 8) errors.password = 'Use at least 8 characters.';
     if (!values.confirmPassword) errors.confirmPassword = 'Confirm your password.';
@@ -508,28 +568,55 @@ export function SignUpPage() {
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
 
-    const phone = parsePhoneNumberFromString(values.phoneNumber.trim(), selectedCountry.isoCode);
+    const phone = parsePhoneNumberFromString(values.phoneNumber.trim(), 'NG');
     if (!phone) {
-      setFieldErrors({ phoneNumber: 'Enter a valid phone number for the selected country.' });
+      setFieldErrors({ phoneNumber: 'Enter a valid Nigerian phone number.' });
       return;
     }
 
     setSubmitting(true);
     try {
-      await registerCustomer({
+      const registration = {
         fullName: values.fullName.trim(),
         email: values.email.trim(),
         phoneNumber: phone.number,
-        residentialAddress: values.residentialAddress.trim(),
+        residentialAddress: values.streetAddress.trim(),
+        streetAddress: values.streetAddress.trim(),
+        state: values.state,
+        city: values.city.trim(),
+        neighborhood: values.neighborhood.trim(),
+        deliveryInstructions: values.deliveryInstructions.trim(),
+        deliveryLocation,
         country: {
-          name: selectedCountry.name,
-          isoCode: selectedCountry.isoCode,
-          callingCode: `+${selectedCountry.dialCode}`
+          name: 'Nigeria',
+          isoCode: 'NG',
+          callingCode: `+${defaultCountry.dialCode}`
         },
         password: values.password,
         confirmPassword: values.confirmPassword
+      };
+      if (!import.meta.env.DEV) await registerCustomer(registration);
+      const [firstName, ...lastName] = values.fullName.trim().split(/\s+/);
+      saveCustomerProfile({
+        firstName,
+        lastName: lastName.join(' '),
+        email: values.email.trim(),
+        phone: phone.number,
+        country: 'Nigeria',
+        streetAddress: values.streetAddress.trim(),
+        state: values.state,
+        city: values.city.trim(),
+        neighborhood: values.neighborhood.trim(),
+        deliveryInstructions: values.deliveryInstructions.trim(),
+        deliveryLatitude: deliveryLocation?.latitude ?? '',
+        deliveryLongitude: deliveryLocation?.longitude ?? '',
       });
-      setFeedback({ type: 'success', message: 'Your PharmCare account has been created. You can now log in.' });
+      setFeedback({
+        type: 'success',
+        message: import.meta.env.DEV
+          ? 'Your delivery profile was saved in this browser only. Account creation requires the authentication backend.'
+          : 'Your PharmCare account has been created. You can now log in.'
+      });
       setValues((current) => ({ ...current, password: '', confirmPassword: '' }));
     } catch (error) {
       setFeedback({
@@ -571,7 +658,7 @@ export function SignUpPage() {
           <div className="signup-field">
             <label htmlFor="signup-phone">Phone Number</label>
             <div className="signup-phone-input">
-              <span aria-label={`Country calling code +${selectedCountry.dialCode}`}>+{selectedCountry.dialCode}</span>
+              <span aria-label={`Country calling code +${defaultCountry.dialCode}`}>+{defaultCountry.dialCode}</span>
               <input id="signup-phone" name="phoneNumber" type="tel" inputMode="tel" autoComplete="tel-national" required value={values.phoneNumber} onChange={(event) => updateField('phoneNumber', event.target.value)} aria-invalid={Boolean(fieldErrors.phoneNumber)} aria-describedby={fieldErrors.phoneNumber ? 'signup-phoneNumber-error' : undefined} />
             </div>
             {errorFor('phoneNumber')}
@@ -579,57 +666,47 @@ export function SignUpPage() {
 
           <div className="signup-field signup-country-field">
             <label htmlFor="signup-country">Country</label>
-            <div className="signup-country-picker">
-              <input
-                id="signup-country"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-expanded={countryOpen}
-                aria-controls="signup-country-options"
-                aria-invalid={Boolean(fieldErrors.countryCode)}
-                aria-describedby={fieldErrors.countryCode ? 'signup-countryCode-error' : undefined}
-                autoComplete="off"
-                placeholder="Search countries"
-                value={countryOpen ? countryQuery : `${selectedCountry.name} (+${selectedCountry.dialCode})`}
-                onFocus={() => { setCountryQuery(''); setCountryOpen(true); }}
-                onBlur={() => window.setTimeout(() => setCountryOpen(false), 120)}
-                onChange={(event) => { setCountryQuery(event.target.value); setCountryOpen(true); }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') setCountryOpen(false);
-                  if (event.key === 'Enter' && countryOpen && visibleCountries[0]) {
-                    event.preventDefault();
-                    selectCountry(visibleCountries[0]);
-                  }
-                }}
-              />
-              <ChevronDown size={17} aria-hidden="true" />
-              {countryOpen && (
-                <div className="signup-country-options" id="signup-country-options" role="listbox" aria-label="Countries">
-                  {visibleCountries.length
-                    ? visibleCountries.map((country) => (
-                      <button
-                        className="signup-country-option"
-                        type="button"
-                        role="option"
-                        aria-selected={country.isoCode === selectedCountry.isoCode}
-                        key={country.isoCode}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => selectCountry(country)}
-                      >
-                        <span>{country.name}</span><span>+{country.dialCode}</span>
-                      </button>
-                    ))
-                    : <p className="signup-country-empty">No countries match your search.</p>}
-                </div>
-              )}
-            </div>
-            {errorFor('countryCode')}
+            <input id="signup-country" name="country" value="Nigeria" readOnly />
           </div>
 
           <div className="signup-field signup-address-field">
-            <label htmlFor="signup-address">Residential Address</label>
-            <textarea id="signup-address" name="residentialAddress" autoComplete="street-address" rows="2" required maxLength={300} value={values.residentialAddress} onChange={(event) => updateField('residentialAddress', event.target.value)} aria-invalid={Boolean(fieldErrors.residentialAddress)} aria-describedby={fieldErrors.residentialAddress ? 'signup-residentialAddress-error' : undefined} />
-            {errorFor('residentialAddress')}
+            <label htmlFor="signup-address">Street Address</label>
+            <input id="signup-address" name="streetAddress" autoComplete="street-address" required maxLength={300} value={values.streetAddress} onChange={(event) => updateField('streetAddress', event.target.value)} aria-invalid={Boolean(fieldErrors.streetAddress)} aria-describedby={fieldErrors.streetAddress ? 'signup-streetAddress-error' : undefined} />
+            {errorFor('streetAddress')}
+          </div>
+
+          <div className="signup-field">
+            <label htmlFor="signup-state">Nigerian State</label>
+            <select id="signup-state" name="state" required value={values.state} onChange={(event) => updateField('state', event.target.value)} aria-invalid={Boolean(fieldErrors.state)} aria-describedby={fieldErrors.state ? 'signup-state-error' : undefined}>
+              <option value="">Select a state</option>
+              {NIGERIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+            </select>
+            {errorFor('state')}
+          </div>
+
+          <div className="signup-field">
+            <label htmlFor="signup-city">City</label>
+            <input id="signup-city" name="city" autoComplete="address-level2" required maxLength={100} value={values.city} onChange={(event) => updateField('city', event.target.value)} aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? 'signup-city-error' : undefined} />
+            {errorFor('city')}
+          </div>
+
+          <div className="signup-field">
+            <label htmlFor="signup-neighborhood">Area / LGA</label>
+            <input id="signup-neighborhood" name="neighborhood" required maxLength={120} value={values.neighborhood} onChange={(event) => updateField('neighborhood', event.target.value)} aria-invalid={Boolean(fieldErrors.neighborhood)} aria-describedby={fieldErrors.neighborhood ? 'signup-neighborhood-error' : undefined} />
+            {errorFor('neighborhood')}
+          </div>
+
+          <div className="signup-field signup-address-field">
+            <label htmlFor="signup-map-button">Delivery location on map (optional)</label>
+            <button id="signup-map-button" type="button" className="button secondary signup-map-button" onClick={() => setLocationPickerOpen(true)}>Choose a Nigeria-only map location</button>
+            {deliveryLocation && <small className="signup-map-selected">Nigeria location verified: {deliveryLocation.latitude.toFixed(5)}, {deliveryLocation.longitude.toFixed(5)}</small>}
+            {fieldErrors.deliveryLocation && <span className="signup-field-error" role="alert">{fieldErrors.deliveryLocation}</span>}
+            <small>Map locations are verified inside Nigeria. You can enter the address manually if the map is unavailable.</small>
+          </div>
+
+          <div className="signup-field signup-address-field">
+            <label htmlFor="signup-delivery-instructions">Additional delivery instructions (optional)</label>
+            <textarea id="signup-delivery-instructions" name="deliveryInstructions" rows="2" maxLength={500} value={values.deliveryInstructions} onChange={(event) => updateField('deliveryInstructions', event.target.value)} />
           </div>
 
           <div className="signup-field">
@@ -665,7 +742,7 @@ export function SignUpPage() {
           {feedback && (
             <div className={`public-form-notice public-form-notice-${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
               {feedback.message}
-              {feedback.type === 'success' && <> <Link to="/login">Log in</Link></>}
+              {feedback.type === 'success' && <> <Link to="/login" state={location.state}>Log in</Link></>}
             </div>
           )}
 
@@ -675,9 +752,14 @@ export function SignUpPage() {
           </button>
         </form>
 
-        <p className="public-auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+        <p className="public-auth-switch">Already have an account? <Link to="/login" state={location.state}>Log in</Link></p>
         <Link className="public-auth-browse" to="/medicines">Continue browsing medicines <ArrowRight size={15} /></Link>
       </section>
+      {locationPickerOpen && <DeliveryLocationPicker initialLocation={deliveryLocation} initialAddress={values.streetAddress} onSelect={(selected) => {
+        setDeliveryLocation({ latitude: selected.latitude, longitude: selected.longitude });
+        if (selected.address) updateField('streetAddress', selected.address);
+        setFieldErrors((current) => ({ ...current, deliveryLocation: '' }));
+      }} onClose={() => setLocationPickerOpen(false)} />}
     </main>
   );
 }

@@ -1,4 +1,5 @@
-import { requests, seedInventory } from '../data/mockData.js'
+import { complaints, requests, seedInventory } from '../data/mockData.js'
+import { isInNigeria } from '../utils/geo.js'
 
 const read = (key, fallback) => {
   const stored = localStorage.getItem(`pharmcare:${key}`)
@@ -31,13 +32,25 @@ export const addRegistrationRequest = (details) => {
   return write('requests', [request, ...getRequests()])
 }
 export const updateRequest = (id, status) => write('requests', getRequests().map((request) => request.id === id ? { ...request, status } : request))
+export const getComplaints = () => read('admin-complaints', complaints)
+export const updateComplaint = (id, status) => write('admin-complaints', getComplaints().map((complaint) => complaint.id === id ? { ...complaint, status } : complaint))
+export const getAdminPreferences = () => read('admin-preferences', { compactTables: false, activityNotifications: true })
+export const saveAdminPreferences = (preferences) => write('admin-preferences', preferences)
 export const getUserStatus = (email, fallback) => read('user-status', {})[email] ?? fallback
 export const toggleUserStatus = (email, fallback) => write('user-status', { ...read('user-status', {}), [email]: getUserStatus(email, fallback) === 'Active' ? 'Paused' : 'Active' })
 export const getListingStatus = (id) => read('listing-status', {})[id] ?? 'Visible'
 export const toggleListingStatus = (id) => write('listing-status', { ...read('listing-status', {}), [id]: getListingStatus(id) === 'Visible' ? 'Hidden' : 'Visible' })
 
-export const getDemoLocation = () => read('demo-location', 'Brooklyn, NY')
-export const saveDemoLocation = (location) => write('demo-location', location)
+export const getDemoLocation = () => {
+  const location = read('customer-delivery-location', '')
+  return /\b(brooklyn|manhattan|queens)(?:,\s*ny)?\b|\bnew york\b/i.test(location) ? '' : location
+}
+export const saveDemoLocation = (location) => write('customer-delivery-location', location)
+export const getDemoLocationCoordinates = () => {
+  const location = read('customer-delivery-coordinates', null)
+  return isInNigeria(location) ? location : null
+}
+export const saveDemoLocationCoordinates = (location) => write('customer-delivery-coordinates', isInNigeria(location) ? location : null)
 
 export const getFavoriteIds = () => read('favorite-products', [])
 export const toggleFavorite = (medicineId) => {
@@ -54,21 +67,38 @@ export const recordRecentlyViewed = (medicineId) => {
 }
 
 export const getRecentOrders = () => read('customer-demo-orders', [])
-export const createDemoOrder = (cart) => {
-  const items = cart.map((item) => ({
+export const createDemoOrder = (cart, delivery = {}, deliveryFee = 0, itemDetails = cart, paymentMethod = 'online_payment', paymentStatus = 'Awaiting Payment') => {
+  const items = itemDetails.map((item) => ({
     medicineId: item.medicineId,
     pharmacyId: item.pharmacyId,
+    name: item.name,
+    image: item.image,
+    imageUrl: item.imageUrl,
+    imageAlt: item.imageAlt,
+    pharmacyName: item.pharmacyName,
     price: Number(item.price),
     quantity: Number(item.quantity),
   }))
   const order = {
-    id: `DEMO-${Date.now()}`,
+    id: `PC-${Date.now().toString(36).toUpperCase()}`,
     createdAt: new Date().toISOString(),
     items,
-    total: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    status: 'Demo order',
+    delivery,
+    paymentMethod,
+    paymentStatus: paymentStatus === 'Paid' ? 'Paid' : 'Awaiting Payment',
+    deliveryFee: Number(deliveryFee) || 0,
+    total: items.reduce((sum, item) => sum + item.price * item.quantity, 0) + (Number(deliveryFee) || 0),
+    status: 'Pending',
+    source: 'demo',
   }
-  return write('customer-demo-orders', [order, ...getRecentOrders()].slice(0, 5))
+  write('customer-demo-orders', [order, ...getRecentOrders()])
+  return order
+}
+
+export const hasPreviewCustomerSession = () => sessionStorage.getItem('pharmcare:preview-customer') === 'true'
+export const setPreviewCustomerSession = (signedIn) => {
+  if (signedIn) sessionStorage.setItem('pharmcare:preview-customer', 'true')
+  else sessionStorage.removeItem('pharmcare:preview-customer')
 }
 
 const notifyCartChanged = () => {
@@ -85,7 +115,7 @@ export const addToCart = ({ medicineId, pharmacyId, price, quantity = 1 }) => {
   const cart = getCart()
   const existing = cart.find((item) => item.medicineId === medicineId && item.pharmacyId === pharmacyId)
   const updated = existing
-    ? cart.map((item) => item === existing ? { ...item, quantity: item.quantity + quantity } : item)
+    ? cart.map((item) => item === existing ? { ...item, price: Number(price), quantity: item.quantity + quantity } : item)
     : [...cart, { medicineId, pharmacyId, price: Number(price), quantity: Number(quantity) }]
   return saveCart(updated)
 }
@@ -97,30 +127,74 @@ export const removeFromCart = (medicineId, pharmacyId) => saveCart(getCart().fil
 export const clearCart = () => saveCart([])
 
 const defaultCustomerProfile = {
-  firstName: 'Jamie',
-  lastName: 'Rivera',
-  email: 'jamie.rivera@email.com',
-  phone: '(555) 201-1128',
-  neighborhood: 'Brooklyn, NY',
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  country: 'Nigeria',
+  streetAddress: '',
+  state: '',
+  city: '',
+  neighborhood: '',
+  deliveryInstructions: '',
+  deliveryLatitude: '',
+  deliveryLongitude: '',
   priceAlerts: true,
   pharmacyUpdates: false,
 }
 
-export const getCustomerProfile = () => ({ ...defaultCustomerProfile, ...read('customer-profile', {}) })
-export const saveCustomerProfile = (profile) => write('customer-profile', { ...getCustomerProfile(), ...profile })
+export const getCustomerProfile = () => {
+  const profile = { ...defaultCustomerProfile, ...read('customer-profile', {}) }
+  profile.streetAddress = profile.streetAddress || profile.residentialAddress || ''
+  if (/\b(brooklyn|manhattan|queens)(?:,\s*ny)?\b|\bnew york\b/i.test(`${profile.streetAddress || ''} ${profile.neighborhood || ''} ${profile.city || ''} ${profile.state || ''}`)) {
+    profile.streetAddress = ''
+    profile.neighborhood = ''
+    profile.city = ''
+    profile.state = ''
+  }
+  const hasCoordinates = profile.deliveryLatitude !== '' || profile.deliveryLongitude !== ''
+  if (hasCoordinates && !isInNigeria({ latitude: profile.deliveryLatitude, longitude: profile.deliveryLongitude })) {
+    profile.deliveryLatitude = ''
+    profile.deliveryLongitude = ''
+  }
+  profile.country = 'Nigeria'
+  return profile
+}
+export const saveCustomerProfile = (profile) => {
+  const updated = { ...getCustomerProfile(), ...profile, country: 'Nigeria' }
+  const hasCoordinates = updated.deliveryLatitude !== '' || updated.deliveryLongitude !== ''
+  if (hasCoordinates && !isInNigeria({ latitude: updated.deliveryLatitude, longitude: updated.deliveryLongitude })) {
+    updated.deliveryLatitude = ''
+    updated.deliveryLongitude = ''
+  }
+  return write('customer-profile', updated)
+}
 
 const defaultPharmacyProfile = {
   name: 'Greenleaf Pharmacy',
-  license: 'RX-NY-2026-0841',
-  street: '24 Oak Street',
-  city: 'Brooklyn',
-  postalCode: '11201',
+  license: 'RX-NG-DEMO-0841',
+  street: '',
+  city: '',
+  state: '',
+  country: 'Nigeria',
+  postalCode: '',
   phone: '(555) 201-4870',
   email: 'hello@greenleaf.example',
   hours: 'Mon-Sat, 9:00 AM-9:00 PM',
 }
 
-export const getPharmacyProfile = () => ({ ...defaultPharmacyProfile, ...read('pharmacy-profile', {}) })
+export const getPharmacyProfile = () => {
+  const profile = { ...defaultPharmacyProfile, ...read('pharmacy-profile', {}) }
+  if (/\b(brooklyn|manhattan|queens)(?:,\s*ny)?\b|\bnew york\b/i.test(`${profile.street || ''} ${profile.city || ''} ${profile.state || ''}`)) {
+    profile.street = ''
+    profile.city = ''
+    profile.state = ''
+    profile.postalCode = ''
+    profile.country = 'Nigeria'
+  }
+  if (/\bRX-NY\b/i.test(profile.license || '')) profile.license = defaultPharmacyProfile.license
+  return profile
+}
 export const savePharmacyProfile = (profile) => {
   const saved = write('pharmacy-profile', { ...getPharmacyProfile(), ...profile })
   write('public-pharmacy-p1', {

@@ -1010,8 +1010,92 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
+  object-fit: cover;
+  object-position: center 42%;
+  z-index: 0;
+}
+
+.public-login-visual::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 42, 34, .62), rgba(16, 42, 34, .08) 36%, rgba(16, 42, 34, .78));
+  content: '';
+}
+
+.public-login-brand,
+.public-login-brand-copy,
+.public-login-visual .public-doctor-caption {
+  z-index: 2;
+}
+
+.public-login-brand {
+  position: absolute;
+  top: 25px;
+  left: 26px;
+}
+
+.public-login-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+.public-login-brand-lockup > span:last-child > span {
+  color: #b8e4cb;
+}
+
+.public-login-brand-lockup small {
+  display: block;
+  margin-top: 5px;
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+
+.public-login-brand-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #2c7653;
+  background: #fff;
+}
+
+.public-login-brand-copy {
+  position: absolute;
+  right: 28px;
+  bottom: 110px;
+  left: 28px;
+  color: #fff;
+}
+
+.public-login-brand-copy > span {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .15em;
+}
+
+.public-login-brand-copy h2 {
+  max-width: 420px;
+  margin: 9px 0 7px;
+  font-family: var(--serif);
+  font-size: clamp(27px, 3.2vw, 39px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.public-login-brand-copy p {
+  max-width: 370px;
+  margin: 0;
+  color: #f1f7f3;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .public-doctor-caption {
@@ -1027,6 +1111,7 @@
   border-radius: 12px;
   background: #ffffffed;
   box-shadow: 0 8px 24px #1d473313;
+  z-index: 2;
 }
 
 .public-doctor-caption-icon {
@@ -1048,6 +1133,20 @@
 .public-doctor-caption strong {
   color: #2e4945;
   font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .public-login-brand-copy { bottom: 100px; }
+}
+
+@media (max-width: 560px) {
+  .public-login-visual { min-height: 345px; }
+  .public-login-brand { top: 19px; left: 18px; }
+  .public-login-brand-copy { right: 18px; bottom: 88px; left: 18px; }
+  .public-login-brand-copy h2 { max-width: 330px; font-size: 28px; }
+  .public-login-brand-copy p { max-width: 340px; font-size: 11px; }
+  .public-login-brand-copy > span { font-size: 8px; }
+  .public-doctor-caption { right: 12px; bottom: 12px; left: 12px; padding: 9px 11px; }
 }
 
 .public-doctor-caption div > span {
@@ -1241,7 +1340,8 @@
 }
 
 .public-signup-form .signup-field input,
-.public-signup-form .signup-field textarea {
+.public-signup-form .signup-field textarea,
+.public-signup-form .signup-field select {
   min-height: 45px;
   border-color: #dce8e4;
   border-radius: 8px;
@@ -1253,6 +1353,7 @@
 
 .public-signup-form .signup-field input:focus,
 .public-signup-form .signup-field textarea:focus,
+.public-signup-form .signup-field select:focus,
 .signup-country-picker:focus-within {
   border-color: #59a78f;
   box-shadow: 0 0 0 3px #55a6941c;
@@ -1260,8 +1361,18 @@
 
 .public-signup-form .signup-field input[aria-invalid="true"],
 .public-signup-form .signup-field textarea[aria-invalid="true"],
+.public-signup-form .signup-field select[aria-invalid="true"],
 .signup-country-picker:has(input[aria-invalid="true"]) {
   border-color: #c97768;
+}
+
+.signup-map-button {
+  width: 100%;
+  min-height: 45px;
+}
+
+.signup-map-selected {
+  color: #26744a;
 }
 
 .signup-address-field,
@@ -1753,6 +1864,101 @@
   }
 }
 
+/* Homepage About PharmCare section */
+.public-about-home {
+  background: #f3f8fc;
+}
+
+.public-about-home-inner {
+  width: min(100% - 48px, 1120px);
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 78px) 0;
+}
+
+.public-about-home-copy {
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.public-about-home-copy h2 {
+  margin: 10px 0 12px;
+  color: #142743;
+  font-size: clamp(28px, 3.5vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.public-about-home-copy > p {
+  max-width: 740px;
+  margin: 0;
+  color: #53677e;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.public-about-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.public-about-benefit {
+  min-height: 168px;
+  padding: 23px;
+  border: 1px solid #e0eaf3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(30, 70, 108, .055);
+}
+
+.public-about-benefit-icon {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #1769aa;
+  background: #eaf3fb;
+}
+
+.public-about-benefit h3 {
+  margin: 16px 0 7px;
+  color: #193653;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.public-about-benefit p {
+  margin: 0;
+  color: #64788d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .public-about-home-inner {
+    width: min(100% - 36px, 620px);
+  }
+
+  .public-about-home-copy {
+    margin-bottom: 24px;
+  }
+
+  .public-about-home-copy > p {
+    font-size: 15px;
+  }
+
+  .public-about-benefits {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .public-about-benefit {
+    min-height: 0;
+    padding: 19px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .public-button,
   .public-auth-spinner {
@@ -1776,5 +1982,487 @@
   .signup-submit,
   .public-signup-form > .public-form-notice {
     grid-column: auto;
+  }
+}
+
+/* Homepage Featured Medicines */
+.public-featured-medicines {
+  padding: clamp(48px, 6vw, 74px) 0;
+  background: #fff;
+}
+
+.public-featured-inner {
+  width: min(100% - 48px, 1120px);
+  margin: 0 auto;
+}
+
+.public-featured-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 27px;
+}
+
+.public-featured-heading h2 {
+  margin: 9px 0 7px;
+  color: #173653;
+  font-size: clamp(27px, 3vw, 35px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.public-featured-heading p {
+  margin: 0;
+  color: #61788e;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.public-featured-view-all {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 0;
+  color: #1769aa;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.public-featured-view-all:hover {
+  color: #10588f;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.public-featured-medicines .medicine-grid.public-featured-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.public-featured-notice {
+  margin: -11px 0 19px;
+  color: #275c7f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .public-featured-medicines .medicine-grid.public-featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .public-featured-inner {
+    width: min(100% - 36px, 620px);
+  }
+
+  .public-featured-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .public-featured-heading p {
+    font-size: 14px;
+  }
+
+  .public-featured-view-all {
+    padding: 6px 0;
+  }
+
+  .public-featured-medicines .medicine-grid.public-featured-grid {
+    gap: 11px;
+  }
+}
+
+/* Public website visual refresh */
+.public-site { --public-ink: #142743; --public-green: #176b5e; --public-mint: #eaf7f1; }
+.public-header { background: #f4fbf7; border-bottom-color: #dcebe3; }
+.public-hero { background: linear-gradient(115deg,#f0faf5 0%,#e4f4eb 100%); }
+.public-hero h1 { color: #142743; }
+.public-hero-inner { min-height: 530px; }
+.public-trust-strip { background:#fff; }
+.public-journey-card, .public-service-card { border-radius:18px; box-shadow:0 10px 30px #1427430a; }
+
+/* Shared white and green public website system */
+.public-site { --public-ink:#18352B; --public-muted:#62736b; --public-green:#15966A; --public-green-dark:#117951; --public-mint:#EAF7F0; color:var(--public-ink); background:#fff; }
+.public-header { background:rgba(255,255,255,.97); border-bottom:1px solid #e5eee8; }
+.public-brand { color:#18352B!important; }
+.public-brand-mark { background:#15966A; border-radius:12px; }
+.public-nav-link { color:#53645c!important; }
+.public-nav-link-active,.public-nav-link:hover { color:#15966A!important; }
+.public-nav-link-active::after { background:#15966A; }
+.public-button { border-color:#15966A; background:#15966A; box-shadow:0 7px 17px #15966a1b; }
+.public-button:hover { background:#117951; }
+.public-button-light { color:#117951!important; border-color:#d8e9df; }
+.public-hero { background:linear-gradient(115deg,#EAF7F0 0%,#f8fcf9 100%); }
+.public-hero h1,.public-section-heading h2,.public-page-intro h1 { color:#18352B; }
+.public-eyebrow { color:#15966A; }
+.public-hero-inner { min-height:530px; }
+.public-hero-art { overflow:hidden; border-radius:28px; }
+.public-trust-strip { background:#fff; border-bottom:1px solid #edf2ee; }
+.public-trust-strip>div { color:#18352B; }
+.public-trust-strip svg,.public-card-icon,.public-service-row-icon { color:#15966A; }
+.public-journey-section,.public-why-section { background:#F6F8F7; }
+.public-service-card,.public-journey-card,.public-value-card,.public-how-step,.public-contact-info,.public-contact-form,.public-story-card,.public-partner-card,.public-values-row article { border:1px solid #e7eee9; border-radius:18px; box-shadow:0 10px 28px #18352b0a; }
+.public-value-card-accent { background:#EAF7F0; }
+.public-footer { background:#18352B; color:#fff; }
+.public-footer a,.public-footer p,.public-footer-bottom { color:#d6e5dc; }
+.public-cta-section,.public-inline-cta,.public-partner-card { background:#EAF7F0; }
+.public-cta-section h2,.public-inline-cta h2,.public-partner-card h2,.public-story-card h2 { color:#18352B; }
+.public-story-card,.public-partner-card { margin:32px auto; padding:clamp(24px,5vw,48px); max-width:900px; background:#F6F8F7; }
+.public-story-card p,.public-partner-card p { max-width:680px; color:#62736b; line-height:1.8; }
+.public-values-row,.public-why-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.public-values-row { margin:28px auto 70px; width:min(100% - 48px,1120px); }
+.public-values-row article,.public-why-grid article { padding:25px; background:#fff; }
+.public-values-row p,.public-why-grid p { color:#62736b; line-height:1.7; }
+.public-why-grid article>svg { color:#15966A; }
+.public-why-grid h3 { margin:14px 0 8px; }
+.public-partner-card .public-button { margin-top:18px; }
+@media(max-width:760px) { .public-values-row,.public-why-grid { grid-template-columns:1fr; } .public-hero-art { min-height:250px; } .public-trust-strip { gap:12px; } }
+
+/* Homepage hero */
+.public-hero {
+  background:
+    radial-gradient(ellipse at 84% 46%, rgba(91, 151, 201, .12), transparent 36%),
+    linear-gradient(112deg, #fff 0%, #f5f9fd 57%, #edf4fb 100%);
+}
+
+.public-hero h1 {
+  color: #142743;
+}
+
+.public-hero-copy > p {
+  color: #53677e;
+}
+
+.public-hero-actions {
+  gap: 13px;
+  margin-top: 30px;
+}
+
+.public-hero-primary {
+  color: #fff !important;
+  background: #1769aa;
+  border-color: #1769aa;
+  box-shadow: 0 9px 22px rgba(23, 105, 170, .18);
+}
+
+.public-hero-primary:hover {
+  background: #10588f;
+}
+
+.public-hero-secondary {
+  color: #185b8d !important;
+  background: #fff;
+  border: 1px solid #cbdbea;
+  box-shadow: 0 5px 15px rgba(20, 55, 89, .05);
+}
+
+.public-hero-secondary:hover {
+  background: #f5f9fd;
+}
+
+.public-hero-art {
+  width: min(100%, 460px);
+  height: 430px;
+  border: 1px solid rgba(191, 211, 230, .8);
+  border-radius: 30px;
+  background: linear-gradient(145deg, #e8f2fa, #f8fbfe);
+  box-shadow: 0 28px 70px rgba(26, 62, 97, .14);
+}
+
+.home-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+}
+
+.public-trust-strip > div {
+  color: #334d67;
+}
+
+.public-trust-strip svg {
+  color: #2579b7;
+}
+
+@media (max-width: 760px) {
+  .public-hero-inner {
+    gap: 22px;
+  }
+
+  .public-hero-actions {
+    justify-content: center;
+  }
+
+  .public-hero-art {
+    width: min(100%, 390px);
+    height: 340px;
+    min-height: 0;
+    margin: 0 auto;
+    transform: none;
+  }
+
+  .public-trust-strip > div {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .public-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .public-hero-actions .public-button {
+    justify-content: center;
+  }
+
+  .public-hero-art {
+    height: 300px;
+  }
+
+  .public-trust-strip {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .public-trust-strip > div {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+/* Homepage How PharmCare Works steps */
+.public-journey-section {
+  background: #f2f7fc;
+}
+
+.public-journey-inner {
+  padding-top: clamp(48px, 6vw, 70px);
+  padding-bottom: clamp(50px, 6vw, 74px);
+}
+
+.public-journey-inner > .public-section-heading {
+  max-width: 700px;
+}
+
+.public-journey-inner > .public-section-heading h2 {
+  color: #173653;
+}
+
+.public-journey-inner > .public-section-heading > p {
+  color: #5d748b;
+}
+
+.public-journey-grid {
+  position: relative;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+}
+
+.public-journey-grid::before {
+  position: absolute;
+  top: 31px;
+  right: 12%;
+  left: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, #c8dcec, #d8e6f2);
+  content: '';
+}
+
+.public-journey-card {
+  z-index: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  padding: 18px;
+  border: 1px solid #dce8f2;
+  border-radius: 16px;
+  color: inherit;
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(27, 64, 101, .06);
+  text-decoration: none;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.public-journey-card:hover {
+  border-color: #b8cee1;
+  box-shadow: 0 15px 32px rgba(27, 64, 101, .1);
+  transform: translateY(-2px);
+}
+
+.public-journey-card:focus-visible {
+  outline: 3px solid #4b93c8;
+  outline-offset: 3px;
+}
+
+.public-journey-step-number {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #d5e4f0;
+  border-radius: 50%;
+  color: #1769aa;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+
+.public-journey-card-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-top: 16px;
+  border-radius: 13px;
+  color: #1769aa;
+  background: #eaf3fb;
+}
+
+.public-journey-card h3 {
+  margin: 15px 0 0;
+  color: #193653;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.public-journey-card p {
+  margin: 8px 0 0;
+  color: #647a90;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .public-journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-journey-grid::before {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .public-journey-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 23px;
+  }
+
+  .public-journey-card {
+    grid-template-columns: 34px 44px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 15px;
+  }
+
+  .public-journey-card-icon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .public-journey-step-number {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .public-journey-card h3 {
+    grid-column: 3;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .public-journey-card p {
+    grid-column: 3;
+    margin-top: 5px;
+    font-size: 13px;
+  }
+}
+
+/* Homepage Why Choose PharmCare cards */
+.public-why-section {
+  background: #f2f7fc;
+}
+
+.public-why-section .public-section-heading h2 {
+  color: #173653;
+}
+
+.public-why-section .public-section-heading > p {
+  color: #5d748b;
+}
+
+.public-why-section .public-why-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-top: 32px;
+}
+
+.public-why-card {
+  min-width: 0;
+  min-height: 210px;
+  padding: 22px;
+  border: 1px solid #dce8f2;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(27, 64, 101, .065);
+}
+
+.public-why-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #1769aa;
+  background: #eaf3fb;
+}
+
+.public-why-card h3 {
+  margin: 17px 0 8px;
+  color: #193653;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.public-why-card p {
+  margin: 0;
+  color: #647a90;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .public-why-section .public-why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .public-why-section .public-why-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 23px;
+  }
+
+  .public-why-card {
+    min-height: 0;
+    padding: 19px;
   }
 }

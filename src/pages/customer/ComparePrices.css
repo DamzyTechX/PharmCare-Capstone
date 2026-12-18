@@ -61,10 +61,10 @@
 .cp-refresh { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid #d9e7e4; border-radius: 7px; color: #437b70; background: white; font-size: 12px; }
 .cp-refresh:disabled { opacity: .6; cursor: wait; }
 .cp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e2ecea; border-radius: 9px; background: #fff; margin-bottom: 12px; }
-.cp-filters label { display: flex; align-items: center; gap: 6px; color: #6c8281; font-size: 12px; }
+.cp-filters label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #6c8281; font-size: 12px; }
 .cp-filters select { max-width: 190px; padding: 5px 24px 5px 7px; border: 0; outline-color: #70b1a1; color: #415a5c; background: transparent; font: inherit; font-size: 12px; }
 .cp-sort { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 9px; color: #526d6c; background: #f6faf9; border: 1px solid #e2ecea; border-radius: 6px; font-size: 12px; }
-.cp-offers { display: flex; flex-direction: column; gap: 10px; }
+.cp-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .cp-offer { display: grid; grid-template-columns: 1.2fr 1.15fr .95fr .75fr; gap: 15px 18px; align-items: center; padding: 16px; border: 1px solid #e0eae8; border-radius: 10px; background: #fff; }
 .cp-offer-cheapest { border-color: #78b7a7; box-shadow: 0 0 0 1px #78b7a733; }
 .cp-offer-pharmacy, .cp-offer-product { min-width: 0; display: flex; align-items: center; gap: 10px; }
@@ -94,6 +94,7 @@
 .cp-offer-actions button, .cp-offer-actions a { min-height: 31px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; }
 .cp-details-button, .cp-map-button { border: 1px solid #dce8e5; color: #487369; background: #fff; }
 .cp-cart-button { margin-left: auto; border: 1px solid #208c73; color: white; background: #208c73; }
+.cp-cart-button.cp-order-button { margin-left: 0; border-color: #dce8e5; color: #487369; background: #fff; }
 .cp-cart-button:disabled { border-color: #c9d5d2; color: #85918f; background: #edf1f0; cursor: not-allowed; }
 .cp-map-unavailable { color: #a0acab; font-size: 12px; }
 .cp-pharmacy-details { grid-column: 1 / -1; display: grid; gap: 5px; padding: 10px 12px; border-radius: 7px; color: #6d8080; background: #f5f9f8; font-size: 12px; }
@@ -112,6 +113,7 @@
   .cp-main { width: min(100% - 28px, 550px); padding: 25px 0 32px; }
   .cp-title-row h1 { font-size: 22px; }
   .cp-offer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px 10px; padding: 13px; }
+  .cp-offers { grid-template-columns: 1fr; }
   .cp-offer-address { grid-column: 1 / -1; }
   .cp-offer-updated { grid-column: 1 / -1; }
   .cp-offer-actions { flex-wrap: wrap; }

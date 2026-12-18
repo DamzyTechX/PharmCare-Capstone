@@ -1,0 +1,73 @@
+.admin-portal-page {
+  --admin-green: #28704e;
+}
+
+.admin-portal-page .metrics-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.admin-portal-page .dashboard-section,
+.admin-portal-page .review-card,
+.admin-portal-page .decision-card,
+.admin-portal-page .admin-activity,
+.admin-portal-page .admin-settings-form {
+  border-radius: 12px;
+}
+
+.admin-portal-page .table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e3ebe5;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-portal-page .data-table {
+  min-width: 720px;
+}
+
+.admin-portal-page .filter-tabs {
+  margin: 12px 0;
+}
+
+.admin-portal-page .button:focus-visible,
+.admin-portal-page .table-action:focus-visible,
+.admin-portal-page a:focus-visible,
+.admin-portal-page input:focus-visible,
+.admin-portal-page select:focus-visible {
+  outline: 3px solid rgb(40 112 78 / 35%);
+  outline-offset: 2px;
+}
+
+.admin-portal-page .admin-settings-form {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  padding: 20px;
+  border: 1px solid #e3ebe5;
+  background: #fff;
+}
+
+.admin-portal-page .admin-settings-form .preference-row {
+  padding: 10px 0;
+}
+
+.admin-portal-page.compact-admin-tables .data-table td {
+  padding-block: 7px;
+}
+
+@media (max-width: 900px) {
+  .admin-portal-page .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-portal-page .metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-portal-page .filter-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
